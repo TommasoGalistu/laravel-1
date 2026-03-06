@@ -12,4 +12,8 @@ class Task extends Model
     use SoftDeletes;
 
     protected $fillable = ['title', 'description', 'long_description'];
+
+    public function user(){
+        return $this->belongsToMany(User::class);
+    }
 }
