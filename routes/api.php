@@ -12,11 +12,12 @@ Route::get('/user', function (Request $request) {
 Route::middleware('auth:sanctum')->group(function (){
     Route::post('/logout', [AuthController::class, 'logout']);
     Route::get('/tasks', [TaskController::class, 'index']);
-    Route::post('/tasks', [TaskController::class, 'store'])->name('task.store');
+    Route::post('/tasks', [TaskController::class, 'store']);
+    Route::get('/tasks/{id}', [TaskController::class, 'show']);
     Route::put('/tasks/{id}', [TaskController::class, 'update']);
     Route::delete('/tasks/{task}', [TaskController::class, 'delete']);
-    Route::get('/prove', [TaskController::class, 'vediCancellati']);
-    Route::view('/task/create', 'create')->name('task.create');
+    Route::get('/prove', [TaskController::class, 'prove']);
+    Route::view('/task/create', 'create');
 });
 Route::post('/register', [AuthController::class, 'register']);
 Route::post('/login', [AuthController::class, 'login']);

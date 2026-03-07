@@ -51,10 +51,21 @@ class TaskController extends Controller
         $request->user()->task()->findOrFail($task->id)->delete();
         return response()->json(['message' => 'spostata nel cestino']);
     }
+    public function show($id, Request $request){
+        $task = Task::where('user_id', $request->user()->id)->where('id', $id)->firstOrFail();
+
+        return response()->json(['task' => $task]);
+    }
 
     public function vediCancellati(){
         $tasks = Task::onlyTrashed()->get();
 
         return response()->json($tasks);
+    }
+
+    public function prove(){
+        $tasks = Task::all();
+
+        return response()->json(['tasks' => $tasks]);
     }
 }
