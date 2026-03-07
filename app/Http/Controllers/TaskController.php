@@ -3,17 +3,21 @@
 namespace App\Http\Controllers;
 
 use App\Models\Task;
+use App\Models\User;
 use Illuminate\Http\Request;
 
 class TaskController extends Controller
 {
 
-    public function index(){
-        $tasks = Task::all();
+    public function index(Request $request){
+        $user = $request->user();
+
+        $tasks = Task::where('user_id', $user->id)->get();
 
         return response()->json($tasks);
     }
     public function store(Request $request){
+
         $data = $request->validate([
             'title' => 'required |max:255',
             'description' => 'required',
@@ -24,25 +28,27 @@ class TaskController extends Controller
         $task->title = $data['title'];
         $task->description = $data['description'];
         $task->long_description = $data['long_description'];
+        $task->user_id = $request->user()->id;
 
         $task->save();
         return response()->json(['id' => $task->id]);
     }
 
-    public function update($id, Request $data){
+    public function update($id, Request $request){
 
-        $task = Task::findOrFail($id);
-        $task->title = $data['title'];
-        $task->description = $data['description'];
-        $task->long_description = $data['long_description'];
-        $task->save();
+
+        $task = Task::where('user_id', $request->user()->id)
+                        ->where('id', $id)
+                        ->firstOrFail();
+
+        $task->update($request->all());
+
+
         return response()->json($task);
     }
-    public function delete(Task $task){
+    public function delete(Task $task, Request $request){
 
-
-
-        $task->delete();
+        $request->user()->task()->findOrFail($task->id)->delete();
         return response()->json(['message' => 'spostata nel cestino']);
     }
 
