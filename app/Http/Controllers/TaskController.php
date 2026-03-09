@@ -12,8 +12,14 @@ class TaskController extends Controller
     public function index(Request $request){
         $user = $request->user();
 
-        $tasks = Task::where('user_id', $user->id)->get();
+        $query = Task::where('user_id', $user->id);
 
+        if($request->has('completed')){
+            $isCompleted = (bool) $request->query('completed');
+            $query->where('completed', $isCompleted);
+        }
+
+        $tasks = $query->get();
         return response()->json($tasks);
     }
     public function store(Request $request){
@@ -46,7 +52,7 @@ class TaskController extends Controller
 
         return response()->json($task);
     }
-    public function delete(Task $task, Request $request){
+    public function destroy(Task $task, Request $request){
 
         $request->user()->task()->findOrFail($task->id)->delete();
         return response()->json(['message' => 'spostata nel cestino']);
